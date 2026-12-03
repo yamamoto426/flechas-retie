@@ -1,0 +1,16 @@
+{
+  "name": "Flechas · Cambio de estado · RETIE",
+  "short_name": "Flechas RETIE",
+  "description": "Cálculo de flechas, cambio de estado y verificación RETIE de líneas de transmisión",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10243b",
+  "theme_color": "#10243b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

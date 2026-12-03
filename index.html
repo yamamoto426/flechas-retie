@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10243b">
+<meta name="description" content="Flechas, cambio de estado y verificación RETIE para líneas de transmisión">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-title" content="Flechas RETIE">
+<title>Flechas · Cambio de estado · RETIE</title>
+<style>
+:root{--bg:#f3f6fa;--panel:#fff;--ink:#172334;--muted:#64748b;--line:#e2e8f0;--navy:#10243b;--blue:#2563eb;--teal:#0f766e;--green:#15803d;--red:#b91c1c;--amber:#b45309;--shadow:0 8px 24px #1723340c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:#fff;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:40px;height:40px;border-radius:12px;background:#1d4264;display:grid;place-items:center;font-size:21px}.brand h1{font-size:17px;margin:0}.brand p{margin:2px 0 0;color:#b8c8d8;font-size:12px}
+.header-right{display:flex;align-items:center;gap:12px;color:#d7e2ed;font-size:12px}.pill{border:1px solid #496078;padding:6px 10px;border-radius:20px}
+main{max-width:1440px;margin:auto;padding:22px}
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}.welcome h2{font-size:23px;margin:0 0 4px}.welcome p{margin:0;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer;font-size:13px}
+.primary{background:var(--blue);color:white}.secondary{background:#e8eef6;color:#20364d}.outline{background:white;border:1px solid var(--line);color:#334155}.danger{background:#fff1f2;color:#9f1239}
+.status{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.status span{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:#475569;font-size:12px}.status b{color:#172334}
+.layout{display:grid;grid-template-columns:minmax(320px,410px) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h3{margin:0;font-size:15px}.panel-head small{color:var(--muted)}
+.form-body{padding:15px 17px}.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#64748b;font-weight:750;margin:16px 0 9px}.section-label:first-child{margin-top:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;font-weight:650;color:#475569;margin-bottom:5px}.field input{width:100%;border:1px solid #d7e0ea;border-radius:8px;padding:9px 10px;font:inherit;color:#172334;background:#fbfdff;outline:none}.field input:focus{border-color:#60a5fa;box-shadow:0 0 0 3px #dbeafe}.hint{font-size:10px;color:#94a3b8;margin-top:3px}
+.form-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.form-actions button:first-child{grid-column:1/-1}
+.content{min-width:0}.tabs{display:flex;gap:4px;padding:7px;background:#e9eef5;border-radius:11px;margin-bottom:14px;overflow:auto}.tab{background:transparent;color:#526174;white-space:nowrap;padding:9px 14px}.tab.active{background:white;color:#14283e;box-shadow:0 2px 7px #17233412}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px}.kpi{background:white;border:1px solid var(--line);border-radius:12px;padding:13px}.kpi .label{font-size:11px;color:var(--muted)}.kpi strong{display:block;font-size:21px;margin-top:5px;letter-spacing:-.5px}.kpi small{font-size:10px;color:#94a3b8}
+.result-card{padding:16px}.result-card h3{font-size:15px;margin:0 0 12px}.empty{min-height:300px;display:grid;place-items:center;text-align:center;color:#94a3b8;padding:28px}.empty .symbol{font-size:34px;margin-bottom:8px}.empty strong{display:block;color:#526174;margin-bottom:4px}
+.graph{width:100%;height:auto;min-height:260px;background:#fbfdff;border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;gap:15px;flex-wrap:wrap;color:#64748b;font-size:11px;margin-top:9px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.notice{background:#fffbeb;border:1px solid #fde68a;color:#854d0e;border-radius:10px;padding:11px 13px;font-size:12px;margin-top:12px}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:850px;font-size:12px}th,td{text-align:center;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f8fafc;color:#64748b;font-size:10px;text-transform:uppercase;letter-spacing:.04em}td:first-child,th:first-child{text-align:left}.ok{color:var(--green);font-weight:750}.bad{color:var(--red);font-weight:750}
+.report{white-space:pre-wrap;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;background:#0f1d2e;color:#d7e4f2;padding:18px;border-radius:10px;max-height:540px;overflow:auto}
+.disclaimer{font-size:11px;color:#94a3b8;margin:18px 2px 0}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){main{padding:13px}.fields{grid-template-columns:1fr 1fr}.welcome h2{font-size:20px}.kpi strong{font-size:18px}.header-right{width:100%;justify-content:space-between}.panel-head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">〰</div><div><h1>FLECHAS & RETIE</h1><p>Ingeniería de líneas · Cálculo mecánico</p></div></div>
+ <div class="header-right"><button id="btnInstalar" class="pill" style="display:none;background:#2563eb;color:#fff;border-color:#2563eb;cursor:pointer">⬇ Instalar app</button><span class="pill">● Sesión local</span><span>Usuario: <b>admin</b></span></div>
+</header>
+<main>
+ <div class="welcome">
+  <div><h2>Panel de cálculo</h2><p>Flecha, cambio de estado y verificación de distancias de seguridad.</p></div>
+  <div class="actions"><button class="outline" id="modeBtn">Comparar 2 líneas</button><button class="secondary" id="resetAll">Nueva ronda</button></div>
+ </div>
+ <div class="status"><span>Modo: <b id="modeText">1 línea</b></span><span>Progreso: <b id="progress">Pendiente de datos</b></span><span>Motor: <b>Mecánica de conductores</b></span></div>
+ <div class="layout">
+  <section class="panel">
+   <div class="panel-head"><div><h3>Ingreso de datos</h3><small id="lineTitle">Línea 1 · Parámetros de cálculo</small></div><span class="pill" style="color:#2563eb;border-color:#bfdbfe">01 / 20</span></div>
+   <div class="form-body">
+    <div class="section-label">Identificación y geometría</div>
+    <div class="fields">
+     <div class="field full"><label>Identificación de línea</label><input id="nombre" placeholder="Ej. Línea 115 kV · Tramo A"></div>
+     <div class="field"><label>Vano horizontal L (m)</label><input id="L" type="text" inputmode="decimal" placeholder="300"></div>
+     <div class="field"><label>Altura apoyo A (m)</label><input id="h_a" type="text" inputmode="decimal" placeholder="18"></div>
+     <div class="field"><label>Altura apoyo B (m)</label><input id="h_b" type="text" inputmode="decimal" placeholder="20"></div>
+     <div class="field"><label>Abscisa x evaluación (m)</label><input id="x_eval" type="text" inputmode="decimal" placeholder="150"></div>
+    </div>
+    <div class="section-label">Conductor y propiedades</div>
+    <div class="fields">
+     <div class="field"><label>Masa lineal m (kg/m)</label><input id="m" type="text" inputmode="decimal" placeholder="1.2"></div>
+     <div class="field"><label>Gravedad g (m/s²)</label><input id="g" type="text" inputmode="decimal" value="9.81"></div>
+     <div class="field"><label>Área A (mm²)</label><input id="area_mm2" type="text" inputmode="decimal" placeholder="150"></div>
+     <div class="field"><label>Módulo E (GPa)</label><input id="E_GPa" type="text" inputmode="decimal" placeholder="70"></div>
+     <div class="field"><label>Dilatación α (1/°C)</label><input id="alpha" type="text" inputmode="decimal" value="0.000023"></div>
+     <div class="field"><label>Diámetro D (mm)</label><input id="D_mm" type="text" inputmode="decimal" placeholder="20"></div>
+    </div>
+    <div class="section-label">Condiciones y tensión</div>
+    <div class="fields">
+     <div class="field"><label>Temperatura inicial T1 (°C)</label><input id="t1" type="text" inputmode="decimal" placeholder="15"></div>
+     <div class="field"><label>Temperatura final T2 (°C)</label><input id="t2" type="text" inputmode="decimal" placeholder="75"></div>
+     <div class="field"><label>Tensión horizontal H1 (N)</label><input id="H1" type="text" inputmode="decimal" placeholder="18000"></div>
+     <div class="field"><label>Variación ΔH (N)</label><input id="delta_H" type="text" inputmode="decimal" value="0"></div>
+     <div class="field"><label>Velocidad viento v (m/s)</label><input id="v" type="text" inputmode="decimal" value="0"></div>
+     <div class="field"><label>Densidad aire ρ (kg/m³)</label><input id="rho" type="text" inputmode="decimal" value="1.225"></div>
+     <div class="field"><label>Coeficiente Cd</label><input id="Cd" type="text" inputmode="decimal" value="1"></div>
+     <div class="field"><label>Tensión nominal (kV)</label><input id="tension_kv" type="text" inputmode="decimal" placeholder="115"></div>
+     <div class="field full"><label>Altitud (m s. n. m.)</label><input id="altitud_msnm" type="text" inputmode="decimal" placeholder="1000"></div>
+    </div>
+    <div class="form-actions"><button class="primary" id="calculate">Calcular línea</button><button class="outline" id="clear">Limpiar campos</button><button class="outline" id="export">Exportar CSV</button></div>
+   </div>
+  </section>
+  <section class="content">
+   <div class="tabs"><button class="tab active" data-tab="grafica">Gráficas y líneas</button><button class="tab" data-tab="reporte">Cálculos y RETIE</button><button class="tab" data-tab="comparativa">Comparativa</button></div>
+   <div class="kpis">
+    <div class="kpi"><span class="label">Flecha estado 2</span><strong id="kFlecha">—</strong><small>Parabólica · m</small></div>
+    <div class="kpi"><span class="label">Tensión horizontal H2</span><strong id="kH2">—</strong><small>Newton · N</small></div>
+    <div class="kpi"><span class="label">Altura libre</span><strong id="kLibre">—</strong><small>En el punto crítico · m</small></div>
+    <div class="kpi"><span class="label">Verificación RETIE</span><strong id="kRetie">—</strong><small id="kMargen">Pendiente</small></div>
+   </div>
+   <div class="panel result-card" id="tab-grafica">
+    <h3>Perfil vertical del conductor</h3>
+    <div id="graphEmpty" class="empty"><div><div class="symbol">〰</div><strong>Sin resultados todavía</strong>Ingresa los parámetros y selecciona “Calcular línea” para visualizar el perfil.</div></div>
+    <svg id="chart" class="graph" viewBox="0 0 900 340" role="img" aria-label="Perfil vertical del conductor" style="display:none"></svg>
+    <div class="legend"><span><i class="dot" style="background:#94a3b8"></i>Estado 1</span><span><i class="dot" style="background:#0f766e"></i>Estado 2</span><span><i class="dot" style="background:#dc2626"></i>Mínimo RETIE de referencia</span><span><i class="dot" style="background:#2563eb"></i>Punto evaluado</span></div>
+    <div id="warning" class="notice" style="display:none"></div>
+   </div>
+   <div class="panel result-card" id="tab-reporte" style="display:none"><h3>Reporte técnico</h3><div id="report" class="report">El reporte aparecerá después del cálculo.</div></div>
+   <div class="panel result-card" id="tab-comparativa" style="display:none"><h3>Comparativa de líneas calculadas</h3><div class="table-wrap"><table><thead><tr><th>Línea</th><th>Vano</th><th>Δh</th><th>f1</th><th>H2</th><th>f2</th><th>Tensión A</th><th>Tensión B</th><th>Altura libre</th><th>Mín. RETIE</th><th>Dictamen</th></tr></thead><tbody id="rows"><tr><td colspan="11" style="text-align:center;color:#94a3b8;padding:35px">No hay líneas calculadas.</td></tr></tbody></table></div></div>
+   <p class="disclaimer">Herramienta de apoyo. Los valores RETIE incorporados en el código fuente son referencias simplificadas y deben contrastarse con la tabla y normativa vigente antes de emitir un dictamen de ingeniería.</p>
+  </section>
+ </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let results=[],target=1;
+const fields=['L','h_a','h_b','m','g','area_mm2','E_GPa','alpha','t1','t2','H1','delta_H','v','rho','Cd','D_mm','x_eval','tension_kv','altitud_msnm'];
+const labels={L:'Longitud del vano',h_a:'Altura de amarre A',h_b:'Altura de amarre B',m:'Masa lineal',g:'Gravedad',area_mm2:'Área transversal',E_GPa:'Módulo de elasticidad',alpha:'Coeficiente térmico',t1:'Temperatura inicial',t2:'Temperatura final',H1:'Tensión horizontal inicial',delta_H:'Variación de tensión',v:'Velocidad del viento',rho:'Densidad del aire',Cd:'Coeficiente aerodinámico',D_mm:'Diámetro del conductor',x_eval:'Abscisa de evaluación',tension_kv:'Tensión nominal',altitud_msnm:'Altitud'};
+function val(k){let x=Number($(k).value.replace(',','.'));if($(k).value.trim()===''||!Number.isFinite(x))throw Error(`El campo «${labels[k]}» debe contener un número válido.`);return x}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(x,d=2){return Number(x).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function profile(d,H,x){return (d.dh/d.L)*x+(d.WP/(2*H))*(x*x-d.L*x)}
+function solve(fn){let lo=1e-9,hi=1000;while(fn(hi)<0&&hi<1e12)hi*=2;if(!(fn(lo)<=0&&fn(hi)>=0))throw Error('No se encontró solución para el cambio de estado. Revisa unidades, tensión y propiedades del conductor.');for(let i=0;i<180;i++){let mid=(lo+hi)/2;if(fn(mid)<0)lo=mid;else hi=mid}return (lo+hi)/2}
+function compute(){
+ let d={};for(let k of fields)d[k]=val(k);d.nombre=$('nombre').value.trim()||`Línea ${results.length+1}`;
+ if(d.L<=0||d.H1<=0||d.m<=0||d.g<=0||d.area_mm2<=0||d.E_GPa<=0||d.alpha<=0||d.rho<=0||d.Cd<=0||d.tension_kv<=0)throw Error('Las longitudes, propiedades físicas y tensiones deben ser mayores que cero.');
+ if(d.h_a<0||d.h_b<0||d.v<0||d.altitud_msnm<0||d.D_mm<0||d.x_eval<0||d.x_eval>d.L)throw Error('Revisa alturas, viento, altitud, diámetro y abscisa x (debe estar entre 0 y L).');
+ d.dh=d.h_b-d.h_a;d.WP=d.m*d.g;let EA=d.E_GPa*1e9*d.area_mm2*1e-6,q=.5*d.rho*d.v*d.v,WV=q*d.Cd*d.D_mm/1000,WR=Math.hypot(d.WP,WV),W2=WV>0?WR:d.WP;
+ let Lincl=Math.hypot(d.L,d.dh),k=d.L**3/(24*Lincl);
+ let f=H=>d.alpha*(d.t2-d.t1)+(H-d.H1)/EA-k*((W2/H)**2-(d.WP/d.H1)**2);
+ let H2=solve(f),x0=d.L/2-H2*d.dh/(d.WP*d.L),y0=profile(d,H2,x0),x01=d.L/2-d.H1*d.dh/(d.WP*d.L);
+ let f1=d.WP*d.L*d.L/(8*d.H1),f2=W2*d.L*d.L/(8*H2),sA=d.dh/d.L-W2*d.L/(2*H2),sB=d.dh/d.L+W2*d.L/(2*H2);
+ let base=d.tension_kv<=1?5:d.tension_kv<=57.5?5.6:d.tension_kv<=115?6.1:d.tension_kv<=230?6.8:8;
+ let factor=d.tension_kv>57.5&&d.altitud_msnm>1000?1+.03*((d.altitud_msnm-1000)/300):1,min=base*factor;
+ let lowPoint=(x0>=0&&x0<=d.L)?d.h_a+y0:Math.min(d.h_a,d.h_b),free=lowPoint,margin=free-min;
+ return {...d,EA,Lincl,WV,WR,H2,HB:H2+d.delta_H,f1,f2,x0,y0,x01,y01:profile(d,d.H1,x01),yEval:profile(d,H2,d.x_eval),heightEval:d.h_a+profile(d,H2,d.x_eval),sA,sB,TA:H2*Math.hypot(1,sA),TB:H2*Math.hypot(1,sB),base,factor,min,free,margin,pass:margin>=0,q};
+}
+function draw(r){let svg=$('chart'),W=900,H=340,pad={l:55,r:25,t:28,b:42},xs=Array.from({length:161},(_,i)=>r.L*i/160),ys=[...xs.map(x=>r.h_a+profile(r,r.H2,x)),...xs.map(x=>r.h_a+profile(r,r.H1,x)),0,r.h_a,r.h_b,r.min],ymin=Math.min(0,...ys)-1,ymax=Math.max(...ys)+3;
+ let X=x=>pad.l+x/r.L*(W-pad.l-pad.r),Y=y=>H-pad.b-(y-ymin)/(ymax-ymin)*(H-pad.t-pad.b);
+ let path=Hh=>xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(r.h_a+profile(r,Hh,x)).toFixed(1)).join(' ');
+ let grid='';for(let i=0;i<=5;i++){let y=ymin+(ymax-ymin)*i/5,yy=Y(y);grid+=`<line x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}" stroke="#e5eaf0"/><text x="${pad.l-9}" y="${yy+4}" text-anchor="end" fill="#64748b" font-size="11">${fmt(y,1)}</text>`}
+ svg.innerHTML=`${grid}<line x1="${pad.l}" y1="${Y(0)}" x2="${W-pad.r}" y2="${Y(0)}" stroke="#64748b" stroke-width="2"/><line x1="${pad.l}" y1="${Y(r.min)}" x2="${W-pad.r}" y2="${Y(r.min)}" stroke="#dc2626" stroke-dasharray="5 5" stroke-width="2"/><path d="${path(r.H1)}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/><path d="${path(r.H2)}" fill="none" stroke="#0f766e" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(r.h_a)}" stroke="#334155" stroke-width="5"/><line x1="${X(r.L)}" y1="${Y(0)}" x2="${X(r.L)}" y2="${Y(r.h_b)}" stroke="#334155" stroke-width="5"/><circle cx="${X(r.x0)}" cy="${Y(r.free)}" r="5" fill="#dc2626"/><circle cx="${X(r.x_eval)}" cy="${Y(r.heightEval)}" r="5" fill="#2563eb"/><text x="${X(r.L/2)}" y="${H-10}" text-anchor="middle" fill="#64748b" font-size="12">Distancia desde apoyo A (m)</text><text x="${W-30}" y="${Y(r.min)-8}" text-anchor="end" fill="#dc2626" font-size="11">Mín. RETIE ${fmt(r.min)} m</text>`;
+ $('graphEmpty').style.display='none';svg.style.display='block';
+}
+function report(r){return `LÍNEA: ${r.nombre}\n\nGEOMETRÍA\nVano horizontal L             ${fmt(r.L)} m\nDesnivel Δh (B - A)           ${fmt(r.dh)} m\nLongitud inclinada            ${fmt(r.Lincl)} m\n\nCARGAS (N/m)\nPeso propio Wp                ${fmt(r.WP,4)}\nPresión de viento q           ${fmt(r.q,3)} N/m²\nCarga de viento Wv            ${fmt(r.WV,4)}\nResultante Wr                  ${fmt(r.WR,4)}\n\nESTADO 1\nH1                            ${fmt(r.H1,1)} N\nFlecha parabólica f1          ${fmt(r.f1,3)} m\nPunto bajo x01                ${fmt(r.x01)} m\n\nESTADO 2\nH2                            ${fmt(r.H2,1)} N\nH en apoyo B                  ${fmt(r.HB,1)} N\nFlecha parabólica f2          ${fmt(r.f2,3)} m${r.WV>0?' (resultante, con viento)':''}\n${r.WV>0?'Flecha vertical f2v           '+fmt(r.WP*r.L*r.L/(8*r.H2),3)+' m\n':''}Altura en x=${fmt(r.x_eval)}       ${fmt(r.heightEval)} m\nPunto bajo x0                 ${fmt(r.x0)} m\nTensión en A / B              ${fmt(r.TA,1)} / ${fmt(r.TB,1)} N\n\nVERIFICACIÓN RETIE · REFERENCIA\nCategoría de tensión           ${r.tension_kv<=1?'Baja tensión':r.tension_kv<=57.5?'Media tensión':r.tension_kv<=230?'Alta tensión':'Extra alta tensión'}\nDistancia base                 ${fmt(r.base)} m\nFactor por altitud             ${fmt(r.factor,3)}\nDistancia mínima               ${fmt(r.min)} m\nAltura libre                   ${fmt(r.free)} m\nMargen                         ${fmt(r.margin)} m\nDICTAMEN                       ${r.pass?'CUMPLE':'NO CUMPLE'}\n\n${r.WV>0?'ADVERTENCIA: existe viento en estado 2. El despeje RETIE normalmente se verifica a máxima temperatura sin viento.':''}\nNOTA: valores de referencia; validar contra RETIE vigente.`}
+function update(){let r=results.at(-1);if(!r)return;$('kFlecha').textContent=fmt(r.f2)+' m';$('kH2').textContent=fmt(r.H2,0);$('kLibre').textContent=fmt(r.free)+' m';$('kRetie').textContent=r.pass?'CUMPLE':'NO CUMPLE';$('kRetie').style.color=r.pass?'#15803d':'#b91c1c';$('kMargen').textContent=`Margen ${r.margin>=0?'+':''}${fmt(r.margin)} m`;$('report').textContent=results.map(report).join('\n\n'+'—'.repeat(42)+'\n\n');draw(r);$('warning').style.display=r.WV>0?'block':'none';$('warning').textContent=r.WV>0?'Hay viento en el estado 2. El despeje RETIE normalmente se verifica a máxima temperatura SIN viento.':'Revisa siempre la tabla RETIE vigente antes de validar el diseño.';$('rows').innerHTML=results.map(r=>`<tr><td>${esc(r.nombre)}</td><td>${fmt(r.L,1)}</td><td>${fmt(r.dh)}</td><td>${fmt(r.f1)}</td><td>${fmt(r.H2,0)}</td><td>${fmt(r.f2)}</td><td>${fmt(r.TA,0)}</td><td>${fmt(r.TB,0)}</td><td>${fmt(r.free)}</td><td>${fmt(r.min)}</td><td class="${r.pass?'ok':'bad'}">${r.pass?'CUMPLE':'NO CUMPLE'}</td></tr>`).join('');$('progress').textContent=`${results.length} de ${target} calculada(s)`}
+$('calculate').onclick=()=>{try{if(results.length>=target){alert('La ronda está completa. Pulsa «Nueva ronda» para iniciar otra.');return}let r=compute();results.push(r);update();if(results.length<target){$('lineTitle').textContent=`Línea ${results.length+1} · Parámetros de cálculo`;$('nombre').value='';$('progress').textContent=`Línea ${results.length} calculada · falta ${target-results.length}`}else{$('progress').textContent='Cálculo completo'}}catch(e){alert(e.message)}};
+$('clear').onclick=()=>{document.querySelectorAll('.field input').forEach(i=>{if(['g','alpha','delta_H','v','rho','Cd'].includes(i.id))return;i.value=''})};
+$('resetAll').onclick=()=>{results=[];target=1;$('modeText').textContent='1 línea';$('modeBtn').textContent='Comparar 2 líneas';$('progress').textContent='Pendiente de datos';$('lineTitle').textContent='Línea 1 · Parámetros de cálculo';$('kFlecha').textContent=$('kH2').textContent=$('kLibre').textContent=$('kRetie').textContent='—';$('kRetie').style.color='';$('kMargen').textContent='Pendiente';$('chart').style.display='none';$('graphEmpty').style.display='grid';$('report').textContent='El reporte aparecerá después del cálculo.';$('rows').innerHTML='<tr><td colspan="11" style="text-align:center;color:#94a3b8;padding:35px">No hay líneas calculadas.</td></tr>';$('warning').style.display='none';$('clear').click()};
+$('modeBtn').onclick=()=>{let n=target===1?2:1;$('resetAll').click();target=n;$('modeText').textContent=n+' línea(s)';$('modeBtn').textContent=n===1?'Comparar 2 líneas':'Usar 1 línea';$('progress').textContent='Pendiente de datos';$('lineTitle').textContent='Línea 1 · Parámetros de cálculo'};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['grafica','reporte','comparativa'].forEach(t=>$('tab-'+t).style.display=t===b.dataset.tab?'block':'none')});
+$('export').onclick=()=>{if(!results.length){alert('Primero calcula al menos una línea.');return}let cols=['nombre','L','dh','H1','f1','H2','f2','TA','TB','x0','y0','min','free','margin','pass'];let rows=[cols.join(';'),...results.map(r=>cols.map(k=>k==='nombre'?`"${r[k].replaceAll('"','""')}"`:k==='pass'?(r[k]?'Sí':'No'):String(r[k]).replace('.',',')).join(';'))];let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='resultados_retie.csv';a.click();URL.revokeObjectURL(a.href)};
+</script>
+<script>
+let _evt=null;const _b=document.getElementById('btnInstalar');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_evt=e;_b.style.display='inline-block'});
+_b.addEventListener('click',async()=>{if(!_evt)return;_evt.prompt();await _evt.userChoice;_evt=null;_b.style.display='none'});
+window.addEventListener('appinstalled',()=>{_b.style.display='none'});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body></html>
